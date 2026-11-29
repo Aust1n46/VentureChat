@@ -102,7 +102,7 @@ public class Edit extends Command {
 	public WrappedChatComponent getMessageDeletedChatComponentPlayer() {
 		if (this.messageDeletedComponentPlayer == null) {
 			this.messageDeletedComponentPlayer = WrappedChatComponent.fromJson(
-					"{\"text\":\"\",\"extra\":[{\"text\":\"<message removed>\",\"color\":\"red\",\"italic\":\"true\",\"hoverEvent\":{\"action\":\"show_text\",\"value\":{\"text\":\"\",\"extra\":[{\"text\":\""
+					"{\"text\":\"\",\"extra\":[{\"text\":\"<message removed>\",\"color\":\"red\",\"italic\":true,\"hover_event\":{\"action\":\"show_text\",\"value\":{\"text\":\"\",\"extra\":[{\"text\":\""
 							+ Format.FormatStringAll(plugin.getConfig().getString("messageremoverpermissions")) + "\"}]}}}]}");
 		}
 		return this.messageDeletedComponentPlayer;
@@ -114,7 +114,7 @@ public class Edit extends Command {
 			oMessage = oMessage.substring(0, oMessage.length() - plugin.getConfig().getString("messageremovericon").length() - 4) + "\"}]";
 		}
 		return WrappedChatComponent.fromJson(
-				Format.FormatStringAll("{\"text\":\"\",\"extra\":[{\"text\":\"&c&o<message removed>\",\"hoverEvent\":{\"action\":\"show_text\",\"value\":{\"text\":\"&7Message: \","
+				Format.FormatStringAll("{\"text\":\"\",\"extra\":[{\"text\":\"&c&o<message removed>\",\"hover_event\":{\"action\":\"show_text\",\"value\":{\"text\":\"&7Message: \","
 						+ oMessage + "}}}]}"));
 	}
 }

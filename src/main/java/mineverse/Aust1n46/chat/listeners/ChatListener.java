@@ -16,12 +16,14 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.plugin.PluginManager;
 
 import com.comphenix.protocol.events.PacketContainer;
+import com.comphenix.protocol.wrappers.WrappedChatComponent;
 import com.massivecraft.factions.entity.MPlayer;
 import com.palmergames.bukkit.towny.TownyUniverse;
 import com.palmergames.bukkit.towny.object.Resident;
 
 import me.clip.placeholderapi.PlaceholderAPI;
 import mineverse.Aust1n46.chat.MineverseChat;
+import mineverse.Aust1n46.chat.ChatMessage;
 import mineverse.Aust1n46.chat.api.MineverseChatAPI;
 import mineverse.Aust1n46.chat.api.MineverseChatPlayer;
 import mineverse.Aust1n46.chat.api.events.ChannelJoinEvent;
@@ -529,6 +531,10 @@ public class ChatListener implements Listener {
 				String json = Format.formatModerationGUI(globalJSON, p, mcp.getName(), channel.getName(), hash);
 				PacketContainer packet = Format.createPacketPlayOutChat(json);
 				Format.sendPacketPlayOutChat(p, packet);
+				MineverseChatPlayer recipient = MineverseChatAPI.getOnlineMineverseChatPlayer(p);
+				if(recipient != null) {
+					recipient.addMessage(new ChatMessage(WrappedChatComponent.fromJson(json), Format.stripColor(format + chat), json, hash));
+				}
 			}
 			Bukkit.getConsoleSender().sendMessage(consoleChat);
 			return;
