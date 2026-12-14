@@ -133,7 +133,8 @@ public class Format {
 						} else {
 							final String clickText = escapeJsonChars(Format.FormatStringAll(
 									PlaceholderAPI.setBracketPlaceholders(icp.getPlayer(), jsonAttribute.getClickText())));
-							actionJson = ",\"click_event\":{\"action\":\"" + jsonAttribute.getClickAction().toString() + "\",\"command\":\"" + clickText
+							final String clickKey = (clickAction == ClickAction.OPEN_URL) ? "url" : "command";
+							actionJson = ",\"click_event\":{\"action\":\"" + clickAction.toString() + "\",\"" + clickKey + "\":\"" + clickText
 							+ "\"}";
 						}
 						final String hoverJson;

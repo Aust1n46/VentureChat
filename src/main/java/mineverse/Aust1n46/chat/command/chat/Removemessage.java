@@ -29,7 +29,7 @@ public class Removemessage extends Command {
 	private PacketContainer emptyLinePacketContainer = Format.createPacketPlayOutChat("{\"extra\":[\" \"],\"text\":\"\"}");
 	private WrappedChatComponent messageDeletedComponentPlayer = WrappedChatComponent.fromJson(
 			"{\"text\":\"\",\"extra\":[{\"text\":\"\",\"extra\":[" + Format.convertToJsonColors(Format.FormatStringAll(plugin.getConfig().getString("messageremovertext")))
-					+ "],\"hoverEvent\":{\"action\":\"show_text\",\"value\":{\"text\":\"\",\"extra\":["
+					+ "],\"hover_event\":{\"action\":\"show_text\",\"value\":{\"text\":\"\",\"extra\":["
 					+ Format.convertToJsonColors(Format.FormatStringAll(plugin.getConfig().getString("messageremoverpermissions"))) + "]}}}]}");
 
 	public Removemessage() {
@@ -126,8 +126,10 @@ public class Removemessage extends Command {
 	}
 
 	public WrappedChatComponent getMessageDeletedChatComponentAdmin(ChatMessage message) {
+		// coloredMessage holds the full component JSON of the original message.
+		// Embed it directly as the hover_event value (valid in MC 1.21.5+ component format).
 		return WrappedChatComponent.fromJson(
 				"[{\"text\":\"\",\"extra\":[{\"text\":\"\",\"extra\":[" + Format.convertToJsonColors(Format.FormatStringAll(plugin.getConfig().getString("messageremovertext")))
-						+ "],\"hoverEvent\":{\"action\":\"show_text\",\"value\":{\"text\":\"\"," + message.getColoredMessage() + "}}}]}]");
+						+ "],\"hover_event\":{\"action\":\"show_text\",\"value\":" + message.getColoredMessage() + "}}]}]");
 	}
 }

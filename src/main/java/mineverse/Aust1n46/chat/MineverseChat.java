@@ -24,6 +24,7 @@ import org.bukkit.scheduler.BukkitScheduler;
 
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
+import com.comphenix.protocol.wrappers.WrappedChatComponent;
 
 import me.clip.placeholderapi.PlaceholderAPI;
 import mineverse.Aust1n46.chat.alias.Alias;
@@ -448,10 +449,12 @@ public class MineverseChat extends JavaPlugin implements PluginMessageListener {
 							if(!p.getIgnores().contains(senderUUID)) {
 								// System.out.println("Chat sent");
 								Format.sendPacketPlayOutChat(p.getPlayer(), packet);
+								p.addMessage(new ChatMessage(WrappedChatComponent.fromJson(json), format + chat, json, hash));
 							}
 							continue;
 						}
-						Format.sendPacketPlayOutChat(p.getPlayer(), packet);	
+						Format.sendPacketPlayOutChat(p.getPlayer(), packet);
+						p.addMessage(new ChatMessage(WrappedChatComponent.fromJson(json), format + chat, json, hash));
 					}
 				}
 			}
