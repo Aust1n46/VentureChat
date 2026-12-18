@@ -28,6 +28,7 @@ import com.google.inject.Singleton;
 import me.clip.placeholderapi.PlaceholderAPI;
 import venture.Aust1n46.chat.initiators.application.VentureChat;
 import venture.Aust1n46.chat.model.ClickAction;
+import venture.Aust1n46.chat.model.ChatMessage;
 import venture.Aust1n46.chat.model.Filter;
 import venture.Aust1n46.chat.model.JsonAttribute;
 import venture.Aust1n46.chat.model.JsonFormat;
@@ -132,7 +133,8 @@ public class FormatService {
 						} else {
 							final String clickText = escapeJsonChars(FormatUtils.FormatStringAll(
 									PlaceholderAPI.setBracketPlaceholders(icp.getPlayer(), jsonAttribute.getClickText())));
-							actionJson = ",\"click_event\":{\"action\":\"" + jsonAttribute.getClickAction().toString() + "\",\"command\":\"" + clickText
+							final String clickKey = clickAction == ClickAction.OPEN_URL ? "url" : "command";
+							actionJson = ",\"click_event\":{\"action\":\"" + clickAction + "\",\"" + clickKey + "\":\"" + clickText
 							+ "\"}";
 						}
 						final String hoverJson;
@@ -506,6 +508,14 @@ public class FormatService {
 			final String finalJson = formatModerationGUI(json, player, sender, channelName, hash);
 			final PacketContainer packet = createPacketPlayOutChat(finalJson);
 			sendPacketPlayOutChat(player, packet);
+			VentureChatPlayer recipient = playerApiService.getOnlineMineverseChatPlayer(player);
+			if (recipient != null) {
+				List<ChatMessage> messages = recipient.getMessages();
+				if (messages.size() >= 100) {
+					messages.remove(0);
+				}
+				messages.add(new ChatMessage(WrappedChatComponent.fromJson(finalJson), FormatUtils.stripColor(finalJson), finalJson, hash));
+			}
 		}
 	}
 
