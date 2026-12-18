@@ -14,6 +14,8 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 
 import com.google.inject.Inject;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PluginMessageEvent;
@@ -54,7 +56,6 @@ public class VentureChatVelocity implements VentureChatProxySource {
 	@Inject
 	private ProxyController proxy;
 
-	@Inject
 	@DataDirectory
 	private Path dataPath;
 	private File velocityPlayerDataDirectory;
@@ -62,9 +63,19 @@ public class VentureChatVelocity implements VentureChatProxySource {
 	private static Configuration velocityConfig;
 
 	@Inject
-	public VentureChatVelocity(ProxyServer server, Logger logger) {
+	public VentureChatVelocity(ProxyServer server, Logger logger, @DataDirectory Path dataPath) {
 		this.proxyServer = server;
 		this.logger = logger;
+		this.dataPath = dataPath;
+		final Injector injector = Guice.createInjector(new com.google.inject.AbstractModule() {
+			@Override
+			protected void configure() {
+				bind(VentureChatVelocity.class).toInstance(VentureChatVelocity.this);
+				bind(ProxyServer.class).toInstance(server);
+				bind(Logger.class).toInstance(logger);
+			}
+		});
+		injector.injectMembers(this);
 	}
 
 	public static Configuration getVelocityConfig() {

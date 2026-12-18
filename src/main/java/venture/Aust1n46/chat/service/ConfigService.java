@@ -77,7 +77,7 @@ public class ConfigService {
 			final String color = getValidColor(colorRaw);
 			final String chatColor = chatColorRaw.equalsIgnoreCase("None") ? "None" : getValidColor(chatColorRaw);
 			final ChatChannel chatChannel = new ChatChannel(name, color, colorRaw, chatColor, chatColorRaw, permission, speakPermission, mutable, filter, defaultChannel, alias, distance, autojoin, bungee,
-					cooldown, prefix, format);
+					cooldown, format, prefix);
 			chatChannels.put(name.toLowerCase(), chatChannel);
 			chatChannels.put(alias.toLowerCase(), chatChannel);
 			if (defaultChannel) {
@@ -88,8 +88,8 @@ public class ConfigService {
 		// Error handling for missing default channel in the config.
 		if (defaultChatChannel == null) {
 			plugin.getServer().getConsoleSender().sendMessage(FormatUtils.FormatStringAll("&8[&eVentureChat&8]&e - &cNo default channel found!"));
-			defaultChatChannel = new ChatChannel("MissingDefault", "red", "RED", "red", "RED", ChatChannel.NO_PERMISSIONS, ChatChannel.NO_PERMISSIONS, false, true, true, "md", 0, true, false, 0, "&f[&cMissingDefault&f]",
-					"{venturechat_channel_prefix} {vault_prefix}{player_displayname}&c:");
+			defaultChatChannel = new ChatChannel("MissingDefault", "red", "RED", "red", "RED", ChatChannel.NO_PERMISSIONS, ChatChannel.NO_PERMISSIONS, false, true, true, "md", 0, true, false, 0,
+					"{venturechat_channel_prefix} {vault_prefix}{player_displayname}&c:", "&f[&cMissingDefault&f]");
 			defaultColor = defaultChatChannel.getColor();
 			chatChannels.put("missingdefault", defaultChatChannel);
 			chatChannels.put("md", defaultChatChannel);
