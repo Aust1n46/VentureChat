@@ -139,12 +139,13 @@ public class VentureChatVelocity implements VentureChatProxySource {
 		if (!channelIdentifierId.equals(ProxyController.PLUGIN_MESSAGING_CHANNEL_STRING) && !channelIdentifierId.contains("viaversion:")) {
 			return;
 		}
+		// Prevent clients from sending or receiving plugin messages on these channels.
+		event.setResult(ForwardResult.handled());
 		if (!(event.getSource() instanceof ServerConnection)) {
 			return;
 		}
 		String serverName = ((ServerConnection) event.getSource()).getServerInfo().getName();
 		proxy.onPluginMessage(event.getData(), serverName, this);
-		event.setResult(ForwardResult.handled());
 	}
 
 	@Override

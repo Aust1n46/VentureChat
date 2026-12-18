@@ -46,7 +46,7 @@ public class PluginMessageController {
 	private ConfigService configService;
 
 	public void sendPluginMessage(ByteArrayOutputStream byteOutStream) {
-		if (playerApiService.getOnlineMineverseChatPlayers().size() > 0) {
+		if (configService.isProxyEnabled() && playerApiService.getOnlineMineverseChatPlayers().size() > 0) {
 			playerApiService.getOnlineMineverseChatPlayers().iterator().next().getPlayer().sendPluginMessage(plugin, PLUGIN_MESSAGING_CHANNEL, byteOutStream.toByteArray());
 		}
 	}
@@ -154,7 +154,7 @@ public class PluginMessageController {
 	}
 
 	public void processInboundPluginMessage(final String channel, final Player player, final byte[] inputStream) {
-		if (!channel.equals(PLUGIN_MESSAGING_CHANNEL)) {
+		if (!configService.isProxyEnabled() || !channel.equals(PLUGIN_MESSAGING_CHANNEL)) {
 			return;
 		}
 		try {

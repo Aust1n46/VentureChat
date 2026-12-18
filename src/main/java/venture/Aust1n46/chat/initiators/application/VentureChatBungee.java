@@ -122,6 +122,8 @@ public class VentureChatBungee extends Plugin implements Listener, VentureChatPr
 		if (!event.getTag().equals(ProxyController.PLUGIN_MESSAGING_CHANNEL_STRING) && !event.getTag().contains("viaversion:")) {
 			return;
 		}
+		// Prevent clients from sending or receiving plugin messages on these channels.
+		event.setCancelled(true);
 		if (!(event.getSender() instanceof Server)) {
 			return;
 		}

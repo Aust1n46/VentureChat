@@ -30,6 +30,7 @@ import venture.Aust1n46.chat.initiators.schedulers.UnmuteScheduler;
 import venture.Aust1n46.chat.localization.Localization;
 import venture.Aust1n46.chat.placeholderapi.VentureChatPlaceholders;
 import venture.Aust1n46.chat.service.PlayerApiService;
+import venture.Aust1n46.chat.service.ConfigService;
 import venture.Aust1n46.chat.utilities.FormatUtils;
 import venture.Aust1n46.chat.xcut.VersionService;
 
@@ -56,6 +57,8 @@ public class VentureChat extends JavaPlugin implements PluginMessageListener {
 	private SpigotFlatFileController spigotFlatFileService;
 	@Inject
 	private PlayerApiService playerApiService;
+	@Inject
+	private ConfigService configService;
 	@Inject
 	private PluginMessageController pluginMessageController;
 	@Inject
@@ -112,9 +115,11 @@ public class VentureChat extends JavaPlugin implements PluginMessageListener {
 		registerListeners();
 		getServer().getConsoleSender().sendMessage(FormatUtils.FormatStringAll("&8[&eVentureChat&8]&e - Registering Listeners"));
 
-		getServer().getConsoleSender().sendMessage(FormatUtils.FormatStringAll("&8[&eVentureChat&8]&e - Registering BungeeCord channels"));
-		getServer().getMessenger().registerOutgoingPluginChannel(this, PluginMessageController.PLUGIN_MESSAGING_CHANNEL);
-		getServer().getMessenger().registerIncomingPluginChannel(this, PluginMessageController.PLUGIN_MESSAGING_CHANNEL, this);
+		if (configService.isProxyEnabled()) {
+			getServer().getConsoleSender().sendMessage(FormatUtils.FormatStringAll("&8[&eVentureChat&8]&e - Registering proxy plugin messaging channels"));
+			getServer().getMessenger().registerOutgoingPluginChannel(this, PluginMessageController.PLUGIN_MESSAGING_CHANNEL);
+			getServer().getMessenger().registerIncomingPluginChannel(this, PluginMessageController.PLUGIN_MESSAGING_CHANNEL, this);
+		}
 
 		PluginManager pluginManager = getServer().getPluginManager();
 		if (pluginManager.isPluginEnabled("Towny")) {
