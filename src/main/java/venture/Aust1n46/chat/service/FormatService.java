@@ -7,12 +7,10 @@ import static venture.Aust1n46.chat.utilities.FormatUtils.DEFAULT_COLOR_CODE;
 import static venture.Aust1n46.chat.utilities.FormatUtils.HEX_COLOR_CODE_PREFIX;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
@@ -134,14 +132,14 @@ public class FormatService {
 						} else {
 							final String clickText = escapeJsonChars(FormatUtils.FormatStringAll(
 									PlaceholderAPI.setBracketPlaceholders(icp.getPlayer(), jsonAttribute.getClickText())));
-							actionJson = ",\"clickEvent\":{\"action\":\"" + jsonAttribute.getClickAction().toString() + "\",\"value\":\"" + clickText
+							actionJson = ",\"click_event\":{\"action\":\"" + jsonAttribute.getClickAction().toString() + "\",\"command\":\"" + clickText
 							+ "\"}";
 						}
 						final String hoverJson;
 						if (hoverText.isEmpty()) {
-							hoverJson = StringUtils.EMPTY;
-						} else {
-							hoverJson = ",\"hoverEvent\":{\"action\":\"show_text\",\"value\":{\"text\":\"\",\"extra\":["
+						hoverJson = StringUtils.EMPTY;
+					} else {
+						hoverJson = ",\"hover_event\":{\"action\":\"show_text\",\"value\":{\"text\":\"\",\"extra\":["
 									+ convertToJsonColors(hoverText) + "]}}";
 						}
 						temp += convertToJsonColors(lastCode + formattedPlaceholder, actionJson + hoverJson) + ",";
@@ -189,9 +187,9 @@ public class FormatService {
 				if (ChatColor.stripColor(link).contains("https://"))
 					https = "s";
 				temp += convertToJsonColors(lastCode + link,
-						",\"underlined\":" + underlineURLs() + ",\"clickEvent\":{\"action\":\"open_url\",\"value\":\"http" + https + "://"
+						",\"underlined\":" + underlineURLs() + ",\"click_event\":{\"action\":\"open_url\",\"url\":\"http" + https + "://"
 								+ ChatColor.stripColor(link.replace("http://", "").replace("https://", ""))
-								+ "\"},\"hoverEvent\":{\"action\":\"show_text\",\"value\":{\"text\":\"\",\"extra\":[" + convertToJsonColors(lastCode + link) + "]}}")
+								+ "\"},\"hover_event\":{\"action\":\"show_text\",\"value\":{\"text\":\"\",\"extra\":[" + convertToJsonColors(lastCode + link) + "]}}")
 						+ ",";
 				lastCode = getLastCode(lastCode + link);
 				remaining = remaining.substring(indexLinkEnd);
@@ -442,8 +440,8 @@ public class FormatService {
 		if (player.hasPermission("venturechat.gui")) {
 			json = json.substring(0, json.length() - 1);
 			json += "," + convertToJsonColors(FormatUtils.FormatStringAll(plugin.getConfig().getString("guiicon")),
-					",\"clickEvent\":{\"action\":\"run_command\",\"value\":\"/vchatgui " + sender + " " + channelName + " " + hash
-							+ "\"},\"hoverEvent\":{\"action\":\"show_text\",\"value\":{\"text\":\"\",\"extra\":["
+					",\"click_event\":{\"action\":\"run_command\",\"command\":\"/vchatgui " + sender + " " + channelName + " " + hash
+							+ "\"},\"hover_event\":{\"action\":\"show_text\",\"value\":{\"text\":\"\",\"extra\":["
 							+ convertToJsonColors(FormatUtils.FormatStringAll(plugin.getConfig().getString("guitext"))) + "]}}")
 					+ "]";
 		}
@@ -681,14 +679,22 @@ public class FormatService {
 		Player player = mcp.getPlayer();
 		String soundName = plugin.getConfig().getString("message_sound", DEFAULT_MESSAGE_SOUND);
 		if (!soundName.equalsIgnoreCase("None")) {
-			Sound messageSound = getSound(soundName);
-			player.playSound(player.getLocation(), messageSound, 1, 0);
+			try {
+				Sound messageSound = getSound(soundName);
+				player.playSound(player.getLocation(), messageSound, 1, 0);
+			} catch (Exception e) {
+				if (plugin.getConfig().getString("loglevel", "info").equals("debug")) {
+					plugin.getServer().getConsoleSender().sendMessage(FormatUtils.FormatStringAll("&8[&eVentureChat&8]&c - Error playing sound, defaulting to none"));
+				}
+			}
 		}
 	}
 
 	private Sound getSound(String soundName) {
-		if (Arrays.asList(Sound.values()).stream().map(Sound::toString).collect(Collectors.toList()).contains(soundName)) {
-			return Sound.valueOf(soundName);
+		for (Sound sound : Sound.values()) {
+			if (sound.toString().equalsIgnoreCase(soundName)) {
+				return sound;
+			}
 		}
 		plugin.getServer().getConsoleSender().sendMessage(FormatUtils.FormatStringAll("&8[&eVentureChat&8]&c - Message sound invalid!"));
 		return getDefaultMessageSound();
